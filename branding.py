@@ -36,7 +36,7 @@ def get_brand(conn, product, product_logo):
 def validate_logo(data):
     if not data or len(data) > MAX_LOGO_BYTES:
         raise ValueError("Upload a PNG or JPEG smaller than 1 MB.")
-    if data.startswith(b"\x89PNG\\r\\n\\x1a\\n"):
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
     if data.startswith(b"\xff\\xd8\\xff") and data.endswith(b"\xff\\xd9"):
         return "image/jpeg"
