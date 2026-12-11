@@ -6,10 +6,10 @@
 <div class="kiosk">
   <header class="kiosk-header">
     <div class="brand">
-      <img src="{{ url_for('static', filename='img/clockin-mark.svg') }}"
-           alt="CLOCKIN" class="brand-logo brand-logo-large">
-      <span class="brand-name">CLOCKIN</span>
-      <span class="brand-sub">TIME &amp; ATTENDANCE</span>
+      <img src="{{ branding.logo if branding.logo.startswith('/') else url_for('static', filename=branding.logo) }}"
+           alt="{{ branding.name }}" class="brand-logo brand-logo-large">
+      <span class="brand-name">{{ branding.name|upper }}</span>
+      <span class="brand-sub">{{ branding.subtitle }}{% if branding.powered_by %} · Powered by {{ branding.powered_by }}{% endif %}</span>
     </div>
     <div class="clock-display">
       <span id="liveClock" class="time-now">--:--</span>

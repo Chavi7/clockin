@@ -17,6 +17,7 @@ from pathlib import Path
 
 import bcrypt
 import qrcode
+from branding import setup_schema as branding_setup_schema, get_brand, validate_logo, csrf_token, valid_csrf, MODES
 from flask import (
     Flask, g, jsonify, render_template, request, send_file, redirect,
     url_for, flash, abort, Response, session
@@ -250,7 +251,51 @@ def admin_required(view):
 @app.context_processor
 def inject_user():
     """Make `current_user` available in every template."""
-    return {"current_user": current_user(), "is_first_run": is_first_run()}
+    return {"current_user": current_user(), "is_first_run": is_first_run(), "branding": get_brand(get_db(), "CLOCKIN", "img/clockin-mark.svg") }
+
+
+@app.route("/branding/logo")
+def branding_logo():
+    db = get_db()
+    row = db.execute("SELECT logo, logo_mime FROM branding_settings WHERE id=1").fetchone()
+    if not row or not row["logo"]:
+        abort(404)
+    return send_file(io.BytesIO(row["logo"]), mimetype=row["logo_mime"], max_age=300)
+
+
+@app.route("/branding", methods=["GET", "POST"])
+@admin_required
+def branding_settings():
+    if request.method == "POST":
+        if not valid_csrf(request.form.get("csrf_token", "")):
+            abort(400)
+        mode = request.form.get("mode", "")
+        company = request.form.get("company_name", "").strip()
+        school = request.form.get("school_name", "").strip()
+        upload = request.files.get("logo")
+        if mode not in MODES or not (1 <= len(company) <= 80) or not (1 <= len(school) <= 80):
+            flash("Choose a valid mode and enter organization and school names.", "error")
+        else:
+            blob = None
+            mime = None
+            try:
+                if upload and upload.filename:
+                    blob = upload.read(1024 * 1024 + 1)
+                    mime = validate_logo(blob)
+            except ValueError as exc:
+                flash(str(exc), "error")
+                return redirect(url_for("branding_settings"))
+            db = get_db()
+            db.execute("UPDATE branding_settings SET mode=?, company_name=?, school_name=? WHERE id=1",
+                       (mode, company, school))
+            if blob is not None:
+                db.execute("UPDATE branding_settings SET logo=?, logo_mime=? WHERE id=1", (blob, mime))
+            elif request.form.get("remove_logo") == "1":
+                db.execute("UPDATE branding_settings SET logo=NULL, logo_mime=NULL WHERE id=1")
+            db.commit()
+            flash("Branding saved for this installation.", "success")
+            return redirect(url_for("branding_settings"))
+    return render_template("branding_settings.html", branding_csrf_token=csrf_token())
 
 
 # ============================================================
@@ -1532,11 +1577,31 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     c.rect(x, y + h - header_h - 0.04 * inch, w, 0.04 * inch, fill=1, stroke=0)
 
     # Dragon logo in the top-LEFT corner of the header (small mark, brand stamp)
+    brand = get_brand(get_db(), "CLOCKIN", "img/clockin-mark.svg")
     logo_path = os.path.join(os.path.dirname(__file__), "static", "img", "dragonforge-icon-sm.png")
-    if os.path.exists(logo_path):
+    if brand["mode"] == "product" or brand["custom_logo"]:
+        logo_path = None
+    logo_data = None
+    if brand["mode"] != "product" and brand["custom_logo"]:
+        logo_row = get_db().execute("SELECT logo FROM branding_settings WHERE id=1").fetchone()
+        if logo_row and logo_row["logo"]:
+            logo_data = ImageReader(io.BytesIO(logo_row["logo"]))
+    if brand["mode"] == "product":
+        # ReportLab cannot use an SVG directly with drawImage, so draw a small
+        # clock-and-badge product mark using vector primitives.
+        cx = x + 0.23 * inch
+        cy = y + h - header_h / 2
+        c.setStrokeColor(HexColor("#FF821C"))
+        c.setLineWidth(1.5)
+        c.circle(cx, cy, 0.13 * inch, fill=0, stroke=1)
+        c.line(cx, cy, cx, cy + 0.08 * inch)
+        c.line(cx, cy, cx + 0.065 * inch, cy - 0.04 * inch)
+        c.roundRect(cx + 0.07 * inch, cy - 0.09 * inch, 0.17 * inch, 0.19 * inch, 0.03 * inch, fill=0, stroke=1)
+        text_x = x + 0.48 * inch
+    elif logo_data or (logo_path and os.path.exists(logo_path)):
         logo_size = 0.32 * inch
         c.drawImage(
-            logo_path,
+            logo_data or logo_path,
             x + 0.07 * inch,
             y + h - header_h + (header_h - logo_size) / 2,
             logo_size, logo_size,
@@ -1554,7 +1619,8 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     school = (emp["school"] or "CTEC").upper()
     c.drawString(text_x, y + h - header_h + 0.22 * inch, school)
     c.setFont("Helvetica", 7)
-    c.drawString(text_x, y + h - header_h + 0.10 * inch, "CTEC · EMPLOYEE ID")
+    badge_subtitle = "CLOCKIN · EMPLOYEE ID" if brand["mode"] == "product" else brand["company"]
+    c.drawString(text_x, y + h - header_h + 0.10 * inch, badge_subtitle[:26])
 
     # Card border
     c.setStrokeColor(black)
@@ -1850,6 +1916,8 @@ def not_found(e):
 def ensure_initialized():
     """Create / migrate the schema. Safe to call repeatedly."""
     init_db()
+    with sqlite3.connect(DB_PATH) as db:
+        branding_setup_schema(db)
 
 
 # Initialize at import time so both `python app.py` AND

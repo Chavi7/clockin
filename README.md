@@ -14,8 +14,23 @@ Students scan a printed QR badge to clock in and out of class as if reporting to
 
 ---
 
+## Deployment branding
+
+CLOCKIN is the software product name; each school can show its own organization identity inside the application. An administrator can open **Branding** from the application navigation after signing in. The settings are stored in that installation's existing SQLite database and are not shared between deployments.
+
+- **Product:** show CLOCKIN's own logo and name.
+- **Organization:** show a configured organization/company name and logo (fallback: existing Dragon Technologies classroom logo).
+- **Combined:** organization branding plus a small "Powered by CLOCKIN" label.
+
+Administrators can configure the organization name, school name, and upload a PNG/JPEG logo up to 1 MB and 2048 x 2048 pixels. The branding form requires an administrator login and a CSRF token. Existing installations with teacher/admin accounts retain the Dragon Technologies + CTEC branding on their first upgrade; fresh installations start in Product mode. Uploaded logos are stored in the existing persistent database volume. CLOCKIN additionally applies the selected logo to printable employee badges.
+
+This does **not** change the fictional workplace model, student employee IDs, data exchange, or deployment configuration. To customize the classroom company name, use **Branding** rather than replacing product logo assets.
+
+---
+
 ## Table of contents
 
+- [Deployment branding](#deployment-branding)
 - [What it does](#what-it-does)
 - [Install via Portainer (for teachers — easiest path)](#install-via-portainer-for-teachers--easiest-path)
 - [Install via Portainer — Web editor (pre-built image)](#install-via-portainer--web-editor-pre-built-image)

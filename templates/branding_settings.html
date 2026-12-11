@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Branding Settings{% endblock %}
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}{% endwith %}
+<section class="branding-panel" style="max-width:720px;margin:1.5rem auto;padding:1.5rem;background:#142136;color:#f7fafc;border-radius:12px">
+  <h1>Branding Settings</h1>
+  <p>Choose how this installation identifies itself. Product branding stays on GitHub; these preferences affect only this deployment.</p>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('branding_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ branding_csrf_token }}">
+    <label for="mode">Display mode</label>
+    <select id="mode" name="mode" style="display:block;width:100%;padding:.6rem;margin:.4rem 0 1rem">
+      {% for value, label in [('product','Product logo and name'),('organization','Organization/company branding'),('combined','Organization with Powered by product')] %}
+        <option value="{{ value }}" {% if branding.mode == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label for="company_name">Company / organization name</label>
+    <input id="company_name" name="company_name" type="text" maxlength="80" required value="{{ branding.company }}" style="display:block;width:100%;padding:.6rem;margin:.4rem 0 1rem">
+    <label for="school_name">School name</label>
+    <input id="school_name" name="school_name" type="text" maxlength="80" required value="{{ branding.school }}" style="display:block;width:100%;padding:.6rem;margin:.4rem 0 1rem">
+    <label for="logo">Organization logo (PNG/JPEG, maximum 1 MB)</label>
+    <input id="logo" name="logo" type="file" accept="image/png,image/jpeg" style="display:block;margin:.7rem 0">
+    {% if branding.custom_logo %}<label><input type="checkbox" name="remove_logo" value="1"> Remove current uploaded logo</label>{% endif %}
+    <p>If no custom logo is uploaded, the existing Dragon Technologies logo is used in organization mode.</p>
+    <button type="submit" class="btn btn-primary">Save branding</button>
+  </form>
+</section>
+{% endblock %}
