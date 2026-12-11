@@ -616,7 +616,7 @@ These are deliberate cuts to keep the MVP small enough to validate in real class
 
 This is **Module 1** of a larger system. Upcoming modules will be **independent containers** that share the CLOCKIN-issued `employee_id` as their integration key — students scan the same physical badge across every module:
 
-- **Inventory Manager** — asset tracking, check-out/check-in of classroom hardware
+- **Inventra** — asset tracking, check-out/check-in of classroom hardware
 - **Ticket Management Agent** — students submit and resolve troubleshooting tickets like real help desk technicians
 - **Lab Dispatch Agent** — assign individualized labs and work orders
 - **AI Tutor Agent** — Socratic guidance for certification prep
