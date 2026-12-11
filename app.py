@@ -1619,7 +1619,8 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     school = (emp["school"] or "CTEC").upper()
     c.drawString(text_x, y + h - header_h + 0.22 * inch, school)
     c.setFont("Helvetica", 7)
-    c.drawString(text_x, y + h - header_h + 0.10 * inch, ("Powered by CLOCKIN" if brand["mode"] == "combined" else "EMPLOYEE ID"))
+    badge_subtitle = "CLOCKIN · EMPLOYEE ID" if brand["mode"] == "product" else brand["company"]
+    c.drawString(text_x, y + h - header_h + 0.10 * inch, badge_subtitle[:26])
 
     # Card border
     c.setStrokeColor(black)
