@@ -1579,16 +1579,26 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     # Dragon logo in the top-LEFT corner of the header (small mark, brand stamp)
     brand = get_brand(get_db(), "CLOCKIN", "img/clockin-mark.svg")
     logo_path = os.path.join(os.path.dirname(__file__), "static", "img", "dragonforge-icon-sm.png")
-    if brand["mode"] == "product":
-        logo_path = os.path.join(os.path.dirname(__file__), "static", "img", "clockin-mark.svg")
-    elif brand["custom_logo"]:
+    if brand["mode"] == "product" or brand["custom_logo"]:
         logo_path = None
     logo_data = None
     if brand["mode"] != "product" and brand["custom_logo"]:
         logo_row = get_db().execute("SELECT logo FROM branding_settings WHERE id=1").fetchone()
         if logo_row and logo_row["logo"]:
             logo_data = ImageReader(io.BytesIO(logo_row["logo"]))
-    if logo_data or (logo_path and os.path.exists(logo_path)):
+    if brand["mode"] == "product":
+        # ReportLab cannot use an SVG directly with drawImage, so draw a small
+        # clock-and-badge product mark using vector primitives.
+        cx = x + 0.23 * inch
+        cy = y + h - header_h / 2
+        c.setStrokeColor(HexColor("#FF821C"))
+        c.setLineWidth(1.5)
+        c.circle(cx, cy, 0.13 * inch, fill=0, stroke=1)
+        c.line(cx, cy, cx, cy + 0.08 * inch)
+        c.line(cx, cy, cx + 0.065 * inch, cy - 0.04 * inch)
+        c.roundRect(cx + 0.07 * inch, cy - 0.09 * inch, 0.17 * inch, 0.19 * inch, 0.03 * inch, fill=0, stroke=1)
+        text_x = x + 0.48 * inch
+    elif logo_data or (logo_path and os.path.exists(logo_path)):
         logo_size = 0.32 * inch
         c.drawImage(
             logo_data or logo_path,
@@ -1609,7 +1619,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     school = (emp["school"] or "CTEC").upper()
     c.drawString(text_x, y + h - header_h + 0.22 * inch, school)
     c.setFont("Helvetica", 7)
-    c.drawString(text_x, y + h - header_h + 0.10 * inch, "EMPLOYEE ID")
+    c.drawString(text_x, y + h - header_h + 0.10 * inch, ("Powered by CLOCKIN" if brand["mode"] == "combined" else "EMPLOYEE ID"))
 
     # Card border
     c.setStrokeColor(black)
