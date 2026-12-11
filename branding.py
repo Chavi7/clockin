@@ -10,19 +10,23 @@ MAX_LOGO_BYTES = 1024 * 1024
 def setup_schema(conn):
     conn.execute("""CREATE TABLE IF NOT EXISTS branding_settings (
         id INTEGER PRIMARY KEY CHECK(id = 1),
-        mode TEXT NOT NULL DEFAULT 'organization',
+        mode TEXT NOT NULL DEFAULT 'product',
         company_name TEXT NOT NULL DEFAULT 'Dragon Technologies',
         school_name TEXT NOT NULL DEFAULT 'CTEC',
         logo BLOB,
         logo_mime TEXT
     )""")
+    # Preserve Dragon Technologies for already-configured classroom installations;
+    # fresh installations start with the standalone product identity.
+    existing = conn.execute("SELECT COUNT(*) FROM teachers").fetchone()[0] > 0
+    initial_mode = "organization" if existing else "product"
     conn.execute("""INSERT OR IGNORE INTO branding_settings
-        (id, mode, company_name, school_name) VALUES (1, 'organization', 'Dragon Technologies', 'CTEC')""")
+        (id, mode, company_name, school_name) VALUES (1, ?, 'Dragon Technologies', 'CTEC')""", (initial_mode,))
     conn.commit()
 
 def get_brand(conn, product, product_logo):
     row = conn.execute("SELECT * FROM branding_settings WHERE id = 1").fetchone()
-    mode = row["mode"] if row and row["mode"] in MODES else "organization"
+    mode = row["mode"] if row and row["mode"] in MODES else "product"
     company = (row["company_name"] if row else "Dragon Technologies") or "Dragon Technologies"
     school = (row["school_name"] if row else "CTEC") or "CTEC"
     return {
