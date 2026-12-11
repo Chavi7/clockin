@@ -1,5 +1,7 @@
 """Deployment-specific branding. Settings live in the existing application SQLite volume."""
 import secrets
+import io
+from PIL import Image, UnidentifiedImageError
 from flask import session
 
 MODES = ("product", "organization", "combined")
@@ -36,11 +38,16 @@ def get_brand(conn, product, product_logo):
 def validate_logo(data):
     if not data or len(data) > MAX_LOGO_BYTES:
         raise ValueError("Upload a PNG or JPEG smaller than 1 MB.")
-    if data.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "image/png"
-    if data.startswith(b"\xff\\xd8\\xff") and data.endswith(b"\xff\\xd9"):
-        return "image/jpeg"
-    raise ValueError("Only PNG or JPEG logo images are supported.")
+    try:
+        with Image.open(io.BytesIO(data)) as picture:
+            if picture.format not in ("PNG", "JPEG"):
+                raise ValueError("Only PNG or JPEG images are supported.")
+            if picture.width > 2048 or picture.height > 2048:
+                raise ValueError("Logo dimensions must be at most 2048 x 2048.")
+            picture.verify()
+            return "image/png" if picture.format == "PNG" else "image/jpeg"
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        raise ValueError("The uploaded image is invalid.")
 
 def csrf_token():
     if "branding_csrf" not in session:
