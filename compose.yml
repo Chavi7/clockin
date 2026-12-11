@@ -20,7 +20,7 @@ services:
       # CLOCKIN_SECRET is pulled from .env — never commit the real value.
       - CLOCKIN_SECRET=${CLOCKIN_SECRET}
       # Shared secret for the Inventory Manager roster sync API.
-      # Must match CLOCKIN_API_KEY set on the inventory-manager container.
+      # Must match CLOCKIN_API_KEY set on the Inventra container (legacy name: inventory-manager).
       - CLOCKIN_API_KEY=${CLOCKIN_API_KEY}
     volumes:
       # Persist the SQLite database outside the container so it survives rebuilds.
