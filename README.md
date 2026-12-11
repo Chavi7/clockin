@@ -1,4 +1,9 @@
-# CLOCKIN — CTEC Time Clock
+<p align="center"><img src="docs/clockin-banner.svg" alt="CLOCKIN — Time & Attendance" width="100%"></p>
+
+# CLOCKIN — CTEC Time & Attendance
+
+**CLOCKIN** is a QR-badge time-and-attendance application for simulated workplace learning.
+
 
 A simulated-workplace QR-badge time clock for CTE classrooms.
 Built by **Ciri** for an AI-powered classroom operations ecosystem.
