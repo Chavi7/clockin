@@ -3,3 +3,5 @@ qrcode[pil]>=7.4
 reportlab>=4.0
 bcrypt>=4.1
 gunicorn>=21.0
+# Timezone database for zoneinfo on the slim image (no system tzdata there).
+tzdata>=2024.1

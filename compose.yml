@@ -22,6 +22,9 @@ services:
       # Shared secret for the Inventory Manager roster sync API.
       # Must match CLOCKIN_API_KEY set on the Inventra container (legacy name: inventory-manager).
       - CLOCKIN_API_KEY=${CLOCKIN_API_KEY}
+      # Classroom timezone: clock-in times are shown in this zone and "today"
+      # ends at midnight here, not on the server's UTC clock.
+      - CLOCKIN_TZ=${CLOCKIN_TZ:-America/New_York}
     volumes:
       # Persist the SQLite database outside the container so it survives rebuilds.
       - clockin-data:/app/data

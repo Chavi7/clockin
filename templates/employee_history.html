@@ -38,7 +38,7 @@
                 </span>
               </div>
               <div class="timeline-meta">
-                <span class="mono">{{ h.changed_at }}</span>
+                <span class="mono">{{ h.changed_at|local_time }}</span>
                 · by <strong>{{ h.changed_by_name or h.changed_by_username or 'unknown' }}</strong>
               </div>
               {% if h.note %}

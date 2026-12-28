@@ -14,7 +14,7 @@
       <dt>EMAIL</dt>     <dd class="mono">{{ current_user.email or '—' }}</dd>
       <dt>ROLE</dt>      <dd>{{ current_user.role|upper }}</dd>
       <dt>COURSES</dt>   <dd>{{ current_user.courses or '—' }}</dd>
-      <dt>LAST LOGIN</dt><dd class="mono">{{ current_user.last_login_at or 'never' }}</dd>
+      <dt>LAST LOGIN</dt><dd class="mono">{{ current_user.last_login_at|local_time if current_user.last_login_at else 'never' }}</dd>
     </dl>
   </section>
 

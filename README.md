@@ -602,7 +602,17 @@ To change the host port (e.g. run on 8080 instead of 5000), edit `.env`:
 CLOCKIN_PORT=8080
 ```
 
+Clock-ins are stored in UTC and shown in the classroom's timezone, which defaults to `America/New_York`. "Today" on the dashboard means today in that zone, so the sheet does not roll over at 7 or 8 pm local time.
+
 Then `docker compose up -d` to apply.
+
+To use another timezone, set it in `.env` and restart the same way:
+
+```
+CLOCKIN_TZ=America/Chicago
+```
+
+Any IANA timezone name works; daylight saving is handled automatically.
 
 ---
 
