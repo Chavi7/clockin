@@ -1085,6 +1085,7 @@ def upload_roster():
     generated_ids = []           # rows where we filled in the ID
     fallback_rows = []           # rows that used STU- fallback
     bad_period_rows = []         # rows whose period couldn't be normalized
+    ambiguous_rows = []          # rows whose student ID matches more than one student
 
     # Track IDs we've already assigned in this upload so we don't double-pick.
     # next_employee_id() reads existing DB rows, but it doesn't see uncommitted
@@ -1121,6 +1122,29 @@ def upload_roster():
             continue
 
         eid = norm.get("employee_id", "").upper().strip()
+
+        # A filled-in employee_id always wins. When it is blank, the row may
+        # still be a student this teacher already has: match on the school's
+        # student_id so re-uploading a corrected roster updates that student
+        # instead of adding a copy. The match only looks at this teacher's own
+        # students. If two or more of them already share the student_id, the
+        # row is left alone — no guessing which one is meant, no merging.
+        student_id = norm.get("student_id", "").strip()
+        if not eid and student_id:
+            same_student = db.execute(
+                "SELECT employee_id FROM employees"
+                " WHERE student_id = ? AND owner_teacher_id = ?",
+                (student_id, user["id"]),
+            ).fetchall()
+            if len(same_student) > 1:
+                ambiguous_rows.append(
+                    f"{norm['first_name']} {norm['last_name']} "
+                    f"(line {line_num}, student ID {student_id}, "
+                    f"{len(same_student)} existing students)"
+                )
+                continue
+            if same_student:
+                eid = same_student[0]["employee_id"]
 
         # Auto-generate ID if blank
         if not eid:
@@ -1228,6 +1252,18 @@ def upload_roster():
             flash(f"⚠ {row_desc}", "warning")
         if len(bad_period_rows) > 5:
             flash(f"…and {len(bad_period_rows) - 5} more.", "warning")
+
+    if ambiguous_rows:
+        flash(
+            f"⚠ {len(ambiguous_rows)} row(s) skipped: more than one of your "
+            f"existing students already uses that student ID. Nothing was "
+            f"changed for those students — fix them by hand on the Roster page.",
+            "warning",
+        )
+        for row_desc in ambiguous_rows[:5]:
+            flash(f"⚠ {row_desc}", "warning")
+        if len(ambiguous_rows) > 5:
+            flash(f"…and {len(ambiguous_rows) - 5} more.", "warning")
 
     if conflicts:
         flash(f"Skipped {len(conflicts)} student(s) already owned by another teacher.", "warning")
