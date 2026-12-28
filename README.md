@@ -431,6 +431,12 @@ Numbering continues from the highest existing ID, so re-uploading new students l
 
 If you want a specific ID (e.g. matching a school-issued number), just type it in the `employee_id` column and it'll be used as-is.
 
+### Re-uploading a roster
+
+Uploading the same list again does not add a second copy of each student. When `employee_id` is blank, CLOCKIN looks for one of **your own** students with the same `student_id` and updates that student, keeping their Employee ID — so badges you already printed still scan correctly. The usual case is fixing a typo in the CSV and uploading it again: same class, corrected.
+
+A filled-in `employee_id` always wins over `student_id`. If two or more of your students already share a `student_id`, that row is skipped and reported instead of being changed — nothing is merged or deleted quietly.
+
 ### Teacher courses
 
 When you create the first admin account (and when admins create new teachers), there's an optional **COURSES YOU TEACH** field. Type the courses informally — `Cyber 1, CompE 2, IT Fund` — and the system normalizes them behind the scenes to canonical names (`Cybersecurity 1, Computer Engineering 2, IT Fundamentals`).
