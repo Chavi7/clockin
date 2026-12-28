@@ -207,6 +207,22 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
+def safe_next_url(target):
+    """Return `target` only if it is a plain path on this site.
+
+    `next` comes from the query string, so it is attacker-controlled.
+    `//evil.example` and `https://evil.example` both leave the site, and
+    browsers strip tabs and newlines out of a URL, so `/<tab>/evil.example`
+    turns into `//evil.example`. Anything that is not a local path falls
+    back to the dashboard.
+    """
+    if not target or not target.startswith("/") or target.startswith("//"):
+        return url_for("dashboard")
+    if "\\" in target or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in target):
+        return url_for("dashboard")
+    return target
+
+
 def current_user():
     """Return the current logged-in teacher row, or None."""
     teacher_id = session.get("teacher_id")
@@ -511,8 +527,7 @@ def login():
         )
         db.commit()
 
-        next_url = request.args.get("next") or url_for("dashboard")
-        return redirect(next_url)
+        return redirect(safe_next_url(request.args.get("next")))
 
     return render_template("login.html")
 
