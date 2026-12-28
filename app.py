@@ -11,9 +11,10 @@ import json
 import os
 import secrets
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import bcrypt
 import qrcode
@@ -36,6 +37,14 @@ DB_PATH = DATA_DIR / "clockin.db"
 SCHEMA_PATH = BASE_DIR / "scripts" / "schema.sql"
 
 app = Flask(__name__)
+# The classroom's timezone. Times are stored in UTC and only shown in this
+# zone, and "today" means today *here*, not on the server.
+CLASSROOM_TZ_NAME = os.environ.get("CLOCKIN_TZ", "America/New_York")
+try:
+    CLASSROOM_TZ = ZoneInfo(CLASSROOM_TZ_NAME)
+except Exception:  # unknown zone name — don't fail to boot over it
+    CLASSROOM_TZ_NAME = "America/New_York"
+    CLASSROOM_TZ = ZoneInfo(CLASSROOM_TZ_NAME)
 # Session secret — MUST be set to a long random string in production.
 app.secret_key = os.environ.get("CLOCKIN_SECRET", "dev-secret-change-me-in-production")
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
@@ -318,28 +327,51 @@ def branding_settings():
 # TIME / FORMATTING HELPERS
 # ============================================================
 def today_str():
-    return date.today().isoformat()
+    """Today's date in the classroom's timezone (the server may be on UTC)."""
+    return datetime.now(CLASSROOM_TZ).date().isoformat()
 
 
 def now_str():
-    return datetime.now().isoformat(timespec="seconds")
+    """Timestamps are stored in UTC, in the same naive form older rows use."""
+    return datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
+
+
+def _parse_stored(value):
+    """Read a stored timestamp as UTC. Rows written before this change have
+    no offset, and they were UTC too — the container always ran on UTC."""
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
 
 
 def fmt_time(iso):
+    """Show a stored UTC clock-in/out in the classroom's timezone."""
     if not iso:
         return "—"
     try:
-        return datetime.fromisoformat(iso).strftime("%-I:%M %p")
+        return _parse_stored(iso).astimezone(CLASSROOM_TZ).strftime("%-I:%M %p")
     except (ValueError, TypeError):
         return iso
+
+
+@app.template_filter("local_time")
+def local_time(value):
+    """Show a stored UTC timestamp in the classroom's timezone, date and time."""
+    if not value:
+        return "—"
+    try:
+        return _parse_stored(value).astimezone(CLASSROOM_TZ).strftime("%Y-%m-%d %-I:%M %p")
+    except (ValueError, TypeError):
+        return value
 
 
 def fmt_duration(start_iso, end_iso):
     if not start_iso or not end_iso:
         return None
     try:
-        start = datetime.fromisoformat(start_iso)
-        end = datetime.fromisoformat(end_iso)
+        start = _parse_stored(start_iso)
+        end = _parse_stored(end_iso)
         seconds = int((end - start).total_seconds())
         if seconds < 0:
             return None

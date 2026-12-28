@@ -56,7 +56,7 @@
             </td>
             <td class="muted">{{ t.courses or '—' }}</td>
             <td class="mono">{{ t.employee_count }}</td>
-            <td class="mono muted">{{ t.last_login_at or 'never' }}</td>
+            <td class="mono muted">{{ t.last_login_at|local_time if t.last_login_at else 'never' }}</td>
             <td class="actions-cell">
               {% if t.id != current_user.id %}
                 <form method="POST" action="{{ url_for('teacher_role', tid=t.id) }}" style="display:inline">
