@@ -11,6 +11,8 @@ import json
 import os
 import secrets
 import sqlite3
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from pathlib import Path
@@ -1907,6 +1909,86 @@ def teacher_reset_password(tid):
 
 
 # ============================================================
+# GEAR — what students have checked out in Inventra
+# ============================================================
+@app.context_processor
+def inject_gear_link():
+    return {"gear_enabled": bool(os.environ.get("INVENTRA_URL"))}
+
+
+def _due_date(value):
+    try:
+        return datetime.fromisoformat(value).strftime("%b %d, %Y")
+    except (TypeError, ValueError):
+        return "—"
+
+
+def fetch_checkouts():
+    """Ask Inventra what is checked out right now.
+
+    Returns (rows, error): one of them is always None. Nothing is stored here,
+    Inventra stays the owner of this data. Uses the same CLOCKIN_API_KEY that
+    Inventra sends us for the roster sync.
+    """
+    url = os.environ.get("INVENTRA_URL", "").rstrip("/")
+    key = os.environ.get("CLOCKIN_API_KEY", "")
+    if not url or not key:
+        return None, ("The Inventra link is not set up. Set INVENTRA_URL and "
+                      "CLOCKIN_API_KEY on this server.")
+    try:
+        req = urllib.request.Request(
+            f"{url}/api/checkouts", headers={"Authorization": f"Bearer {key}"})
+        # Short timeout: a stuck request would hold up a worker the kiosk needs.
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            rows = json.loads(resp.read())["checkouts"]
+        return [{
+            "employee_id": r["employee_id"],
+            "name": r["student_name"],
+            "item_code": r["item_code"],
+            "item_name": r["item_name"],
+            "due": _due_date(r["due_at"]),
+            "overdue": bool(r["overdue"]),
+        } for r in rows], None
+    except urllib.error.HTTPError as exc:
+        return None, {
+            401: "Inventra rejected the key. CLOCKIN_API_KEY must be the same in both apps.",
+            404: "Inventra needs updating: this version can't share checked-out gear yet.",
+            503: "Inventra has sharing turned off: CLOCKIN_API_KEY is not set there.",
+        }.get(exc.code, f"Inventra answered with an error (HTTP {exc.code}).")
+    except (KeyError, TypeError, ValueError):
+        return None, "Inventra gave an unexpected answer. Check INVENTRA_URL."
+    except OSError:
+        return None, f"Could not reach Inventra at {url}. Is it running?"
+
+
+@app.route("/gear")
+@login_required
+def gear():
+    user = current_user()
+    view_all = user["role"] == "admin" and request.args.get("scope") == "all"
+    rows, error = fetch_checkouts()
+
+    sql = "SELECT employee_id, first_name, last_name FROM employees"
+    params = []
+    if not view_all:
+        sql += " WHERE owner_teacher_id = ?"
+        params.append(user["id"])
+    names = {r["employee_id"]: f"{r['first_name']} {r['last_name']}".strip()
+             for r in get_db().execute(sql, params)}
+
+    items = []
+    for row in rows or []:
+        known = row["employee_id"] in names
+        # Students who exist only in Inventra have no owner here, so only the
+        # admin's all-teachers view lists them.
+        if known or view_all:
+            items.append({**row, "known": known,
+                          "name": names.get(row["employee_id"], row["name"])})
+    return render_template("gear.html", items=items, error=error,
+                           view_all=view_all)
+
+
+# ============================================================
 # API — roster sync for the CLOCKIN ↔ Inventory Manager bridge
 # ============================================================
 def _api_auth():
@@ -1950,7 +2032,7 @@ def api_roster():
 
     if active_only:
         rows = db.execute(
-            "SELECT employee_id, first_name, last_name, student_id"
+            "SELECT employee_id, first_name, last_name, student_id, course"
             "  FROM employees WHERE active = 1 ORDER BY employee_id"
         ).fetchall()
         employees = []
@@ -1959,11 +2041,12 @@ def api_roster():
                 "employee_id": r["employee_id"],
                 "name": f"{r['first_name']} {r['last_name']}".strip(),
                 "student_id": r["student_id"] or "",
+                "course": r["course"] or "",
                 "active": True,
             })
     else:
         rows = db.execute(
-            "SELECT employee_id, first_name, last_name, student_id, active"
+            "SELECT employee_id, first_name, last_name, student_id, course, active"
             "  FROM employees ORDER BY employee_id"
         ).fetchall()
         employees = []
@@ -1972,6 +2055,7 @@ def api_roster():
                 "employee_id": r["employee_id"],
                 "name": f"{r['first_name']} {r['last_name']}".strip(),
                 "student_id": r["student_id"] or "",
+                "course": r["course"] or "",
                 "active": bool(r["active"]),
             })
 

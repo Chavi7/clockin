@@ -22,6 +22,10 @@ services:
       # Shared secret for the Inventory Manager roster sync API.
       # Must match CLOCKIN_API_KEY set on the Inventra container (legacy name: inventory-manager).
       - CLOCKIN_API_KEY=${CLOCKIN_API_KEY}
+      # Where Inventra lives on ctec-net, for the Gear page (who has what
+      # checked out). Uses the same CLOCKIN_API_KEY. Set it to an empty value
+      # to hide the page if you don't run Inventra.
+      - INVENTRA_URL=${INVENTRA_URL-http://inventory-manager:5000}
       # Classroom timezone: clock-in times are shown in this zone and "today"
       # ends at midnight here, not on the server's UTC clock.
       - CLOCKIN_TZ=${CLOCKIN_TZ:-America/New_York}

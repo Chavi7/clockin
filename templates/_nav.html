@@ -12,6 +12,10 @@
        class="navlink {% if active == 'roster' %}active{% endif %}">ROSTER</a>
     <a href="{{ url_for('badges_form') }}"
        class="navlink {% if active == 'badges' %}active{% endif %}">BADGES</a>
+    {% if gear_enabled %}
+      <a href="{{ url_for('gear') }}"
+         class="navlink {% if active == 'gear' %}active{% endif %}">GEAR</a>
+    {% endif %}
     {% if current_user and current_user.role == 'admin' %}
       <a href="{{ url_for('teachers_list') }}"
          class="navlink {% if active == 'teachers' %}active{% endif %}">TEACHERS</a>
