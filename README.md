@@ -76,6 +76,18 @@ If you have a school server, NAS, or home server with **Docker** and **Portainer
 
 If you don't have Portainer yet, your school's IT department or a tech-savvy colleague can set it up — it's a free web interface for managing Docker containers. Skip to "Install manually (without Portainer)" below if you'd rather use the command line.
 
+### Before you deploy — create the shared network (once per server)
+
+CLOCKIN and Inventra talk to each other over a Docker network called
+`ctec-net`. The compose files expect it to exist already, so the stack will not
+start without it, even if you only run one of the two apps.
+
+- **Portainer:** open **Networks**, click **Add network**, name it `ctec-net`,
+  and click **Create the network**.
+- **Command line:** `docker network create ctec-net`
+
+If you already made it for the other app, skip this.
+
 ### Step 1 — Open Portainer in your browser
 
 Usually at `http://your-server-ip:9443` or `http://your-server-ip:9000`. Sign in.
@@ -146,6 +158,8 @@ This is an alternative to the Repository method above. Instead of Portainer buil
 
 The project includes a file called `compose.web-editor.yml` for exactly this.
 
+First create the shared `ctec-net` network, [as described above](#before-you-deploy--create-the-shared-network-once-per-server).
+
 ### Step 1 — Open Portainer
 
 **Stacks → + Add stack.** Name it `clockin`.
@@ -207,6 +221,7 @@ If you'd rather use the command line and you have Docker installed:
 git clone https://github.com/Chavi7/clockin.git
 cd clockin
 echo "CLOCKIN_SECRET=$(python3 -c 'import secrets; print(secrets.token_hex(32))')" > .env
+docker network create ctec-net   # once per server; skip if it already exists
 docker compose up -d --build
 ```
 
@@ -245,6 +260,7 @@ clockin/
 │   ├── employee_edit.html          # edit role / period / course
 │   ├── employee_history.html       # role-change timeline
 │   ├── employee_delete.html        # confirm-to-delete page
+│   ├── gear.html                   # what students have checked out in Inventra
 │   ├── badges.html                 # print badge PDFs
 │   ├── teachers.html               # admin: list of teacher accounts
 │   ├── teacher_form.html           # admin: add new teacher
@@ -516,6 +532,17 @@ Later, when we add email infrastructure, this will become a self-service "forgot
 
 ---
 
+## Linking with Inventra
+
+Set the same `CLOCKIN_API_KEY` (a long random string) on both apps. Then:
+
+- **Roster, CLOCKIN → Inventra.** In Inventra, an admin clicks **Roster → Sync from CLOCKIN**.
+- **Gear, Inventra → CLOCKIN.** The **GEAR** page here shows what students have checked out and what is overdue. Teachers see their own students. Admins can switch to all teachers. It is read live from Inventra and nothing is stored in CLOCKIN.
+
+If Inventra is off or the keys don't match, the GEAR page says so and the rest of CLOCKIN is unaffected. `INVENTRA_URL` defaults to `http://inventory-manager:5000` in the compose files. Set it to an empty value to hide the page.
+
+---
+
 ## Security notes
 
 What's secure:
@@ -638,6 +665,6 @@ This is **Module 1** of a larger system. Upcoming modules will be **independent 
 - **AI Tutor Agent** — Socratic guidance for certification prep
 - **Incident Response Agent** — generate cybersecurity scenarios for SOC simulation
 
-Each module owns its own database. They sync students via CSV export from CLOCKIN (the master roster), keyed on `employee_id`. The **Inventory Manager** can also pull the roster directly from CLOCKIN's `/api/roster` endpoint (protected by a shared `CLOCKIN_API_KEY`), avoiding the CSV step entirely. Both apps join a shared Docker network (`ctec-net`) so they can reach each other by container name. This keeps modules independently deployable while removing the manual sync friction.
+Each module owns its own database. They sync students via CSV export from CLOCKIN (the master roster), keyed on `employee_id`. The **Inventory Manager** can also pull the roster directly from CLOCKIN's `/api/roster` endpoint (protected by a shared `CLOCKIN_API_KEY`), avoiding the CSV step entirely. In the other direction, CLOCKIN's **GEAR** page reads what is checked out from Inventra (see [Linking with Inventra](#linking-with-inventra)). Both apps join a shared Docker network (`ctec-net`) so they can reach each other by container name. This keeps modules independently deployable while removing the manual sync friction.
 
 — Ciri

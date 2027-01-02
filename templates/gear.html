@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}GEAR{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block content %}
+<div class="ops-wrap">
+  {% with active='gear', section='GEAR' %}{% include "_nav.html" %}{% endwith %}
+
+  {% if current_user.role == 'admin' %}
+    <div class="scope-bar">
+      <span class="scope-label">VIEW:</span>
+      <a href="{{ url_for('gear') }}"
+         class="chip {% if not view_all %}active{% endif %}">MY STUDENTS</a>
+      <a href="{{ url_for('gear', scope='all') }}"
+         class="chip {% if view_all %}active{% endif %}">ALL TEACHERS</a>
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <section class="upload-card">
+      <h2>GEAR UNAVAILABLE</h2>
+      <p class="muted">{{ error }}</p>
+    </section>
+  {% else %}
+    <section class="ops-table-wrap">
+      <table class="ops-table">
+        <thead>
+          <tr><th>STATUS</th><th>EMP ID</th><th>NAME</th><th>ITEM</th><th>CODE</th><th>DUE</th></tr>
+        </thead>
+        <tbody>
+          {% for i in items %}
+            <tr class="row">
+              <td>
+                {% if i.overdue %}
+                  <span class="pill pill-absent">OVERDUE</span>
+                {% else %}
+                  <span class="pill pill-in">CHECKED OUT</span>
+                {% endif %}
+              </td>
+              <td class="mono">{{ i.employee_id }}</td>
+              <td class="strong">{{ i.name }}{% if not i.known %} <span class="muted">(not in CLOCKIN)</span>{% endif %}</td>
+              <td>{{ i.item_name }}</td>
+              <td class="mono">{{ i.item_code }}</td>
+              <td class="mono">{{ i.due }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="empty">Nothing is checked out right now.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+
+  <footer class="ops-footer">
+    <span>Live from Inventra. Check items in and out there.</span>
+  </footer>
+</div>
+{% endblock %}

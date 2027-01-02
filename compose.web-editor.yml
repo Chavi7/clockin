@@ -4,11 +4,16 @@
 # anything. It pulls a ready-made image from GitHub Container Registry.
 #
 # HOW TO USE:
+#   0. Once per server, create the shared network: Portainer -> Networks ->
+#      Add network -> name it ctec-net (or: docker network create ctec-net)
 #   1. In Portainer: Stacks -> Add stack -> Web editor
 #   2. Paste this entire file into the editor
 #   3. Under "Environment variables", add:
 #        name:  CLOCKIN_SECRET
 #        value: a long random string (see README for how to generate one)
+#   Optional, to link CLOCKIN and Inventra, add to BOTH stacks:
+#        name:  CLOCKIN_API_KEY
+#        value: another long random string, the same one in each stack
 #   4. Click "Deploy the stack"
 #
 # To update later: Stacks -> clockin -> "Pull and redeploy"
@@ -31,6 +36,10 @@ services:
     environment:
       - CLOCKIN_SECRET=${CLOCKIN_SECRET}
       - CLOCKIN_API_KEY=${CLOCKIN_API_KEY}
+      # Where Inventra lives on ctec-net, for the Gear page (who has what
+      # checked out). Uses the same CLOCKIN_API_KEY. Set it to an empty value
+      # to hide the page if you don't run Inventra.
+      - INVENTRA_URL=${INVENTRA_URL-http://inventory-manager:5000}
     volumes:
       # The SQLite database persists here, surviving redeploys.
       - clockin-data:/app/data
