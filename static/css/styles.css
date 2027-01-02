@@ -1,37 +1,33 @@
 /* ============================================================
    CTEC · Time Clock Styles
-   Aesthetic: dragon-tech ops console — near-black chrome with
-   electric-blue accents, cream content for readability.
+   Colors come from the CLOCKIN logo (static/img/clockin-mark.svg):
+   slate chrome, orange accents, silver-white content.
    ============================================================ */
 
 :root {
-  /* Dragon-tech palette (replaces the old navy/amber theme).
-     The legacy names (--navy, --amber) are kept as aliases so we
-     don't have to touch hundreds of CSS rules — they now point at
-     the new colors. */
-  --black:       #0A0F1A;          /* near-black, matches logo background */
-  --black-deep:  #050810;          /* even darker for shadows / footer */
-  --black-soft:  #131A28;          /* slightly lifted, for cards on black */
-  --electric:    #4A9EFF;          /* dragon accent blue */
-  --electric-deep: #1E6FE0;        /* hover / pressed state */
-  --electric-glow: rgba(74,158,255,0.35);
+  /* Logo palette */
+  --black:       #202C3C;          /* badge slate: header, headings */
+  --black-deep:  #172130;          /* darker slate for footer / login edge */
+  --black-soft:  #273344;          /* clock-face slate: hover, lifted areas */
+  --electric:    #FF882B;          /* logo orange: accents, main buttons */
+  --electric-deep: #FF7A1C;        /* deeper logo orange: hover */
+  --electric-glow: rgba(255,136,43,0.35);
 
-  /* Legacy aliases — old code references these everywhere.
-     Pointing them at the new palette gets a free re-theme. */
-  --navy:        #0A0F1A;          /* was #0F2540 */
-  --navy-deep:   #050810;          /* was #061325 */
-  --navy-soft:   #131A28;          /* was #1B3354 */
-  --amber:       #4A9EFF;          /* was #F59E0B */
-  --amber-deep:  #1E6FE0;          /* was #B45309 */
+  /* Legacy names used throughout this file, kept as aliases. */
+  --navy:        var(--black);
+  --navy-deep:   var(--black-deep);
+  --navy-soft:   var(--black-soft);
+  --amber:       var(--electric);
+  --amber-deep:  #9A4A06;          /* orange dark enough for text on light */
 
-  /* Content area colors stay cream/ink for readability. */
-  --cream:       #FAF7F2;
-  --cream-edge:  #EFEADD;
+  /* Content area: the logo's silver and off-white. */
+  --cream:       #F4F7FB;
+  --cream-edge:  #E8EDF3;
   --paper:       #FFFFFF;
-  --ink:         #0F1419;
-  --ink-soft:    #4A5260;
-  --muted:       #6B7280;
-  --line:        #D6CFC0;
+  --ink:         #17202C;
+  --ink-soft:    #465364;
+  --muted:       #5B6777;
+  --line:        #CBD5DF;
 
   /* Status colors — unchanged */
   --green:       #15803D;
@@ -41,7 +37,7 @@
   --blue:        #1D4ED8;
   --blue-soft:   #DBEAFE;
 
-  --shadow:      0 1px 0 rgba(10,15,26,0.08), 0 8px 24px -12px rgba(10,15,26,0.35);
+  --shadow:      0 1px 0 rgba(32,44,60,0.08), 0 8px 24px -12px rgba(32,44,60,0.35);
 
   --font-sans:   ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono:   ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -130,13 +126,13 @@ a:hover { text-decoration: underline; }
   font-size: 1.25rem;
 }
 .brand-sub {
-  color: rgba(250,247,242,0.6);
+  color: rgba(244,247,251,0.6);
   letter-spacing: 0.2em;
   font-size: 0.75rem;
   font-weight: 600;
   margin-left: 0.75rem;
   padding-left: 0.75rem;
-  border-left: 1px solid rgba(250,247,242,0.2);
+  border-left: 1px solid rgba(244,247,251,0.2);
 }
 
 .clock-display {
@@ -153,7 +149,7 @@ a:hover { text-decoration: underline; }
 }
 .date-now {
   font-size: 0.8rem;
-  color: rgba(250,247,242,0.6);
+  color: rgba(244,247,251,0.6);
   letter-spacing: 0.1em;
 }
 
@@ -394,7 +390,7 @@ a:hover { text-decoration: underline; }
 
 .kiosk-footer {
   background: var(--navy-deep);
-  color: rgba(250,247,242,0.5);
+  color: rgba(244,247,251,0.5);
   padding: 0.75rem 2.5rem;
   display: flex;
   justify-content: space-between;
@@ -419,13 +415,13 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
 }
 .btn-primary {
-  background: var(--navy);
-  color: var(--cream);
-  border-color: var(--navy);
+  background: var(--electric);
+  color: var(--navy-deep);
+  border-color: var(--electric);
 }
 .btn-primary:hover {
-  background: var(--navy-soft);
-  border-color: var(--navy-soft);
+  background: var(--electric-deep);
+  border-color: var(--electric-deep);
   text-decoration: none;
 }
 .btn-secondary {
@@ -475,7 +471,7 @@ a:hover { text-decoration: underline; }
   border-radius: 6px;
   padding: 2rem;
   box-shadow:
-    0 0 0 1px rgba(74,158,255,0.15),
+    0 0 0 1px rgba(255,136,43,0.15),
     0 25px 50px -12px rgba(0,0,0,0.7),
     0 0 40px var(--electric-glow);
   position: relative;
@@ -548,7 +544,7 @@ a:hover { text-decoration: underline; }
 .ops-brand { display: flex; align-items: center; gap: 0.75rem; }
 .ops-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .navlink {
-  color: rgba(250,247,242,0.7);
+  color: rgba(244,247,251,0.7);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.15em;
@@ -731,8 +727,8 @@ code {
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
-  50%      { box-shadow: 0 0 0 10px rgba(245,158,11,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,136,43,0.4); }
+  50%      { box-shadow: 0 0 0 10px rgba(255,136,43,0); }
 }
 
 /* RESPONSIVE */

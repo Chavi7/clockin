@@ -2,7 +2,7 @@
 {% block title %}Branding Settings{% endblock %}
 {% block content %}
 {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}{% endwith %}
-<section class="branding-panel" style="max-width:720px;margin:1.5rem auto;padding:1.5rem;background:#142136;color:#f7fafc;border-radius:12px">
+<section class="branding-panel" style="max-width:720px;margin:1.5rem auto;padding:1.5rem;background:var(--navy);color:var(--cream);border-radius:12px">
   <h1>Branding Settings</h1>
   <p>Choose how this installation identifies itself. Product branding stays on GitHub; these preferences affect only this deployment.</p>
   <form method="post" enctype="multipart/form-data" action="{{ url_for('branding_settings') }}">

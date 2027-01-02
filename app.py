@@ -1642,23 +1642,23 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     from reportlab.lib.colors import HexColor
     import os
 
-    # Dragon-tech palette — matches the web UI
-    black = HexColor("#0A0F1A")
-    electric = HexColor("#4A9EFF")
-    cream = HexColor("#FAF7F2")
-    grey = HexColor("#6B7280")
+    # CLOCKIN logo palette — matches the web UI
+    slate = HexColor("#202C3C")
+    orange = HexColor("#FF882B")
+    silver = HexColor("#F4F7FB")
+    grey = HexColor("#5B6777")
 
     # Body
-    c.setFillColor(cream)
+    c.setFillColor(silver)
     c.rect(x, y, w, h, fill=1, stroke=0)
 
-    # Black header band
+    # Slate header band
     header_h = 0.42 * inch
-    c.setFillColor(black)
+    c.setFillColor(slate)
     c.rect(x, y + h - header_h, w, header_h, fill=1, stroke=0)
 
-    # Electric-blue accent line under header
-    c.setFillColor(electric)
+    # Orange accent line under header
+    c.setFillColor(orange)
     c.rect(x, y + h - header_h - 0.04 * inch, w, 0.04 * inch, fill=1, stroke=0)
 
     # Dragon logo in the top-LEFT corner of the header (small mark, brand stamp)
@@ -1676,7 +1676,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
         # clock-and-badge product mark using vector primitives.
         cx = x + 0.23 * inch
         cy = y + h - header_h / 2
-        c.setStrokeColor(HexColor("#FF821C"))
+        c.setStrokeColor(orange)
         c.setLineWidth(1.5)
         c.circle(cx, cy, 0.13 * inch, fill=0, stroke=1)
         c.line(cx, cy, cx, cy + 0.08 * inch)
@@ -1699,7 +1699,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
         text_x = x + 0.15 * inch
 
     # School name + subtitle in header
-    c.setFillColor(cream)
+    c.setFillColor(silver)
     c.setFont("Helvetica-Bold", 11)
     school = (emp["school"] or "CTEC").upper()
     c.drawString(text_x, y + h - header_h + 0.22 * inch, school)
@@ -1708,7 +1708,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     c.drawString(text_x, y + h - header_h + 0.10 * inch, badge_subtitle[:26])
 
     # Card border
-    c.setStrokeColor(black)
+    c.setStrokeColor(slate)
     c.setLineWidth(1.2)
     c.rect(x, y, w, h, fill=0, stroke=1)
 
@@ -1727,7 +1727,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     tx = x + 0.15 * inch
     ty = y + h - header_h - 0.32 * inch
 
-    c.setFillColor(black)
+    c.setFillColor(slate)
     c.setFont("Helvetica-Bold", 13)
     c.drawString(tx, ty, emp["first_name"] or "")
     c.setFont("Helvetica-Bold", 13)
@@ -1736,7 +1736,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     c.setFillColor(grey)
     c.setFont("Helvetica", 7)
     c.drawString(tx, ty - 0.40 * inch, "ROLE")
-    c.setFillColor(black)
+    c.setFillColor(slate)
     c.setFont("Helvetica-Bold", 8.5)
     role = (emp["role"] or "EMPLOYEE")[:24]
     c.drawString(tx, ty - 0.52 * inch, role.upper())
@@ -1744,7 +1744,7 @@ def draw_badge(c, x, y, w, h, emp, ImageReader):
     c.setFillColor(grey)
     c.setFont("Helvetica", 7)
     c.drawString(tx, ty - 0.70 * inch, "ID")
-    c.setFillColor(black)
+    c.setFillColor(slate)
     c.setFont("Courier-Bold", 11)
     c.drawString(tx, ty - 0.85 * inch, emp["employee_id"])
 
@@ -1764,7 +1764,7 @@ def make_qr_image(data):
     )
     qr.add_data(data)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#0F2540", back_color="#FAF7F2")
+    img = qr.make_image(fill_color="#202C3C", back_color="#F4F7FB")
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
